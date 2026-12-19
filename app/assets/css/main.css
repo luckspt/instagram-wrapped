@@ -380,6 +380,25 @@
   transform: scale(1);
 }
 
+/* Day detail panel slide-in */
+.day-panel-enter-active,
+.day-panel-leave-active {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.day-panel-enter-from,
+.day-panel-leave-to {
+  transform: translateX(100%);
+}
+
+.backdrop-enter-active,
+.backdrop-leave-active {
+  transition: opacity 0.25s ease;
+}
+.backdrop-enter-from,
+.backdrop-leave-to {
+  opacity: 0;
+}
+
 /* Share toast */
 .share-toast-enter-active,
 .share-toast-leave-active {

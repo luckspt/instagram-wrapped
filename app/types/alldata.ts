@@ -26,6 +26,7 @@ export interface YearSummary {
   newFollowing: number
   messagesSent: number
   messagesReceived: number
+  topTags: string[]  // top 5 meaningful hashtags that year
 }
 
 export interface ConversationStat {
@@ -40,15 +41,37 @@ export interface ConversationStat {
   photosExchanged: number
   audioMessages: number
   reactions: number
-  initiationsMe: number      // times I sent first after 2h gap
+  reactionsGiven: number   // reactions I dropped on their messages
+  reactionsReceived: number // reactions they dropped on my messages
+  initiationsMe: number
   initiationsThem: number
-  medianReplyMeMin: number   // my median reply time (minutes), exchanges <2h
+  doubleTextsMe: number    // messages sent in a row without reply
+  doubleTextsThem: number
+  medianReplyMeMin: number
   medianReplyThemMin: number
   longestSilenceDays: number
+  daysSinceLastMessage: number
   firstMessageTs: number
   lastMessageTs: number
   monthlyMessages: Record<string, number>  // 'YYYY-MM' -> count
+  yearlyMessages: Record<number, number>   // year -> count
   activeDays: number
+}
+
+export interface DayConvBreakdown {
+  name: string
+  convFolder: string   // folder name used to find the files
+  sent: number
+  received: number
+  reels: number
+  totalMessages: number
+}
+
+export interface InsightCreatorStat {
+  username: string
+  totalLikes: number
+  reelLikes: number
+  postLikes: number
 }
 
 export interface AllDataReport {
@@ -67,17 +90,25 @@ export interface AllDataReport {
   totalConversations: number
   longestMessagingStreakDays: number
   totalActiveDaysMessaging: number
-  // hourly messaging pattern (index = hour 0..23)
+  totalWordsTyped: number
+  // 24-hour messaging heatmap
   hourlyMessages: number[]
   // day of week (0=Mon..6=Sun)
   weekdayMessages: number[]
+  // 7x24 grid: [hour][dow] message counts
+  hourDowGrid: number[][]
   monthly: MonthPoint[]
   yearly: YearSummary[]
   cumulativeReelLikes: Array<{ month: string, value: number }>
-  // daily message count for heatmap (all time)
   dailyMessages: Array<{ date: string, total: number }>
-  // top conversations
+  // Per-day conversation breakdown for the day-click panel
+  dailyConvBreakdown: Record<string, DayConvBreakdown[]>  // date -> sorted list
   conversations: ConversationStat[]
+  // Top creators all time
+  topCreators: InsightCreatorStat[]
+  // Message length distribution
+  msgLengthMe: Record<string, number>    // '1 word', '2-5', '6-15', '16-50', '51+'
+  msgLengthThem: Record<string, number>
 }
 
 export interface AllDataProgress {
