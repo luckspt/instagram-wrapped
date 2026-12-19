@@ -1,0 +1,386 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-display: 'Archivo Black', 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #0b0b0b;
+    color: #f6f2e8;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Crisp flat poster UI primitives (zero blur, zero glassmorphism) */
+@utility poster-card {
+  border: 2px solid currentColor;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.85);
+}
+
+@utility poster-card-light {
+  border: 2px solid #0b0b0b;
+  box-shadow: 6px 6px 0 #0b0b0b;
+}
+
+@utility poster-btn {
+  border: 2px solid #0b0b0b;
+  box-shadow: 4px 4px 0 #0b0b0b;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #0b0b0b;
+  }
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #0b0b0b;
+  }
+}
+
+@utility poster-btn-white {
+  border: 2px solid #f6f2e8;
+  box-shadow: 4px 4px 0 #f6f2e8;
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #f6f2e8;
+  }
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #f6f2e8;
+  }
+}
+
+@utility poster-modal-lime {
+  background: #0b0b0b;
+  color: #f6f2e8;
+  border: 3px solid #f6f2e8;
+  box-shadow: 10px 10px 0 #c8f700;
+}
+
+@utility poster-modal-red {
+  background: #0b0b0b;
+  color: #f6f2e8;
+  border: 3px solid #f6f2e8;
+  box-shadow: 10px 10px 0 #ff3b1f;
+}
+
+@utility poster-modal-header {
+  border-bottom: 2px solid rgba(246, 242, 232, 0.2);
+}
+
+@utility poster-ink-light {
+  color: #f6f2e8;
+}
+
+@utility poster-ink-muted {
+  color: #b5b0a4;
+}
+
+@utility receipt-edge {
+  mask-image: radial-gradient(circle 8px at 12px 0, transparent 7px, #000 7.5px);
+  mask-size: 24px 100%;
+  mask-position: 0 0;
+  mask-repeat: repeat-x;
+}
+
+@utility stripe-bg-subtle {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 10px,
+    rgba(0, 0, 0, 0.06) 10px,
+    rgba(0, 0, 0, 0.06) 20px
+  );
+}
+
+/* Punchy Wrapped-style entrance choreography (overshoot slam, flip, wipe, pop) */
+@keyframes slam-in {
+  0% {
+    opacity: 0;
+    transform: translateY(42px) scale(0.92) rotate(-1.5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.015) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes stamp-drop {
+  0% {
+    opacity: 0;
+    transform: scale(1.55) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes slide-snap-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-56px) skewX(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(4px) skewX(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0deg);
+  }
+}
+
+@keyframes slide-snap-right {
+  0% {
+    opacity: 0;
+    transform: translateX(56px) skewX(8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-4px) skewX(-2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0deg);
+  }
+}
+
+@keyframes bar-punch-x {
+  0% {
+    transform: scaleX(0);
+  }
+  75% {
+    transform: scaleX(1.03);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes bar-punch-y {
+  0% {
+    transform: scaleY(0);
+  }
+  72% {
+    transform: scaleY(1.05);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wobble-sticker {
+  0%, 100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(3deg) translateY(-4px);
+  }
+}
+
+@utility k-slam {
+  opacity: 0;
+  animation: slam-in 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@utility k-stamp {
+  opacity: 0;
+  animation: stamp-drop 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@utility k-left {
+  opacity: 0;
+  animation: slide-snap-left 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@utility k-right {
+  opacity: 0;
+  animation: slide-snap-right 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@utility k-bar-x {
+  transform-origin: left center;
+  animation: bar-punch-x 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@utility k-bar-y {
+  transform-origin: bottom center;
+  animation: bar-punch-y 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@utility k-spin {
+  animation: spin-slow 16s linear infinite;
+}
+
+@utility k-wobble {
+  animation: wobble-sticker 3.6s ease-in-out infinite;
+}
+
+@utility k-d1 { animation-delay: 55ms; }
+@utility k-d2 { animation-delay: 120ms; }
+@utility k-d3 { animation-delay: 190ms; }
+@utility k-d4 { animation-delay: 260ms; }
+@utility k-d5 { animation-delay: 330ms; }
+@utility k-d6 { animation-delay: 410ms; }
+@utility k-d7 { animation-delay: 490ms; }
+
+@utility marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 20s linear infinite;
+}
+
+/* Hard-edged geometric wipe transitions between stories */
+.wipe-next-enter-active,
+.wipe-next-leave-active,
+.wipe-prev-enter-active,
+.wipe-prev-leave-active {
+  transition:
+    clip-path 0.42s cubic-bezier(0.77, 0, 0.175, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wipe-next-enter-from {
+  clip-path: inset(0 0 0 100%);
+  transform: scale(1.04);
+}
+.wipe-next-enter-to {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+.wipe-next-leave-from {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+.wipe-next-leave-to {
+  clip-path: inset(0 100% 0 0);
+  transform: scale(0.96);
+}
+
+.wipe-prev-enter-from {
+  clip-path: inset(0 100% 0 0);
+  transform: scale(1.04);
+}
+.wipe-prev-enter-to {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+.wipe-prev-leave-from {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+.wipe-prev-leave-to {
+  clip-path: inset(0 0 0 100%);
+  transform: scale(0.96);
+}
+
+/* Intro suspense: fade-up for the "Let's break it down" teaser line */
+.k-fade-up-enter-active {
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.k-fade-up-enter-from {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.k-fade-up-enter-to {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Intro suspense: full-screen reveal wipe that slams over the teaser */
+.k-reveal-enter-active {
+  transition: clip-path 0.6s cubic-bezier(0.77, 0, 0.175, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.k-reveal-enter-from {
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.03);
+}
+.k-reveal-enter-to {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+}
+
+/* Share toast */
+.share-toast-enter-active,
+.share-toast-leave-active {
+  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+.share-toast-enter-from,
+.share-toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 24px) scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-spin,
+  .k-wobble,
+  .marquee-track {
+    animation: none !important;
+  }
+  .k-slam,
+  .k-stamp,
+  .k-left,
+  .k-right {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .k-bar-x,
+  .k-bar-y {
+    animation: none !important;
+    transform: none !important;
+  }
+  .wipe-next-enter-active,
+  .wipe-next-leave-active,
+  .wipe-prev-enter-active,
+  .wipe-prev-leave-active {
+    transition-duration: 0.01ms !important;
+  }
+}
