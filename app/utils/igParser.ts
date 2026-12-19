@@ -319,11 +319,12 @@ export function computeChronotype(hourly: number[]): {
 }
 
 export function buildArchetype(report: Omit<WrappedReport, 'archetype' | 'storyIds'>): ArchetypeProfile {
-  const { counts, rhythm, topHashtags } = report
+  const { counts, rhythm, topHashtags, topReelBuddies, likeBehavior } = report
   const topTag = topHashtags[0]?.tag || 'memes'
   const secondTag = topHashtags[1]?.tag || 'chaos'
   const sentRatio = counts.reelsSharedTotal > 0 ? counts.reelsSharedSent / counts.reelsSharedTotal : 0
   const commentRatio = counts.reelsLiked > 0 ? counts.reelCommentsLiked / counts.reelsLiked : 0
+  const topBuddy = topReelBuddies[0]
 
   if (counts.reelsSharedSent >= 3000 && sentRatio >= 0.45) {
     return {
@@ -332,6 +333,33 @@ export function buildArchetype(report: Omit<WrappedReport, 'archetype' | 'storyI
       emoji: '📦',
       vibeTags: ['DM Carrier', `#${topTag}`, rhythm.chronotype],
       palette: ['#ff2e63', '#ff8c2b', '#1a0616']
+    }
+  }
+  if (counts.reelsSharedReceived >= 1500 && sentRatio <= 0.30) {
+    return {
+      title: 'The Silent Receiver',
+      subtitle: `You rarely send first, yet your inbox is a nonstop #${topTag} delivery service.`,
+      emoji: '📬',
+      vibeTags: ['Inbox Heavy', `#${topTag}`, 'Reactor'],
+      palette: ['#1b45f5', '#00d4ff', '#070e26']
+    }
+  }
+  if (topBuddy && !topBuddy.isGroup && (topBuddy.longestStreakDays ?? 0) >= 45) {
+    return {
+      title: 'Certified Reels Twin',
+      subtitle: `${topBuddy.longestStreakDays} straight days of #${topTag} with ${topBuddy.name}. Practically telepathic.`,
+      emoji: '🫶',
+      vibeTags: [`${topBuddy.longestStreakDays}D Streak`, `#${topTag}`, 'DM Duo'],
+      palette: ['#ff1f7a', '#ffe600', '#1a0410']
+    }
+  }
+  if (topBuddy && (topBuddy.myWorkHoursPct ?? 0) >= 45) {
+    return {
+      title: 'The 9-to-5 Scroller',
+      subtitle: `Getting paid to share #${topTag} between Slack messages and calendar invites.`,
+      emoji: '💼',
+      vibeTags: ['Company Time', `#${topTag}`, 'Clocked Out'],
+      palette: ['#00c9a7', '#ffe600', '#041f1a']
     }
   }
   if (commentRatio >= 1.5 && counts.reelCommentsLiked >= 1000) {
@@ -343,6 +371,15 @@ export function buildArchetype(report: Omit<WrappedReport, 'archetype' | 'storyI
       palette: ['#7b2cff', '#00f0ff', '#0b0422']
     }
   }
+  if (rhythm.longestSession && rhythm.longestSession.durationMinutes >= 120) {
+    return {
+      title: 'The Binge Architect',
+      subtitle: `Built a ${Math.round(rhythm.longestSession.durationMinutes / 60)}h+ nonstop #${topTag} marathon without blinking.`,
+      emoji: '🛋️',
+      vibeTags: ['Marathon Mode', `#${topTag}`, 'No Brakes'],
+      palette: ['#ff6b00', '#ffe600', '#1f0d02']
+    }
+  }
   if (rhythm.lateNightPct >= 18) {
     return {
       title: 'Midnight Scroll Wizard',
@@ -350,6 +387,24 @@ export function buildArchetype(report: Omit<WrappedReport, 'archetype' | 'storyI
       emoji: '🌙',
       vibeTags: ['After Hours', `#${topTag}`, 'No Sleep'],
       palette: ['#3b1cff', '#ff3b8d', '#060318']
+    }
+  }
+  if (rhythm.longestStreakDays >= 100) {
+    return {
+      title: 'The Streak Machine',
+      subtitle: `${rhythm.longestStreakDays} days in a row. You treat #${topTag} like a daily multivitamin.`,
+      emoji: '🔥',
+      vibeTags: [`${rhythm.longestStreakDays}D Run`, `#${topTag}`, 'Unbroken'],
+      palette: ['#ff3b1f', '#c8f700', '#1c0603']
+    }
+  }
+  if (likeBehavior.viewedCount >= 100 && likeBehavior.likeRatePct < 5) {
+    return {
+      title: 'The Tough Crowd',
+      subtitle: `Watching everything, double-tapping almost nothing. A true #${topTag} gatekeeper.`,
+      emoji: '🧐',
+      vibeTags: ['High Standards', `#${topTag}`, 'Silent Judge'],
+      palette: ['#161616', '#ffe600', '#0b0b0b']
     }
   }
   if (counts.reelLikeSharePct >= 75) {

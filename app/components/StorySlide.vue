@@ -350,8 +350,8 @@ watch(() => props.storyId, () => {
 
 <template>
   <div
-    class="relative z-10 flex flex-col justify-between h-full w-full px-5 sm:px-6 pt-14 pb-16 overflow-y-auto no-scrollbar"
-    :style="{ color: ink }"
+    class="relative z-10 flex flex-col justify-between h-full w-full px-5 sm:px-6 pt-14 pb-16 overflow-y-auto no-scrollbar touch-none overscroll-none"
+    :style="{ color: ink, touchAction: 'none', overscrollBehavior: 'none' }"
   >
     <div class="shrink-0">
       <!-- Editorial index stamp (hidden during intro phase 2 which renders its own) -->
@@ -1380,41 +1380,7 @@ watch(() => props.storyId, () => {
            11. DMS — hook: role verdict. reveal: buddy breakdown.
       ═══════════════════════════════════════════════════ -->
       <template v-else-if="storyId === 'dms'">
-        <Transition name="k-fade-up">
-          <div v-if="phase === 0">
-            <h2
-              class="k-slam font-display uppercase text-3xl sm:text-4xl leading-[0.88]"
-              style="color: #c8f700;"
-            >
-              {{ dmRoleVerdict }}
-            </h2>
-            <p class="k-left k-d2 font-mono text-sm font-bold uppercase mt-4" style="color: #cac6be;">
-              {{ formatNumber(report.counts.reelsSharedTotal) }} reels exchanged in DMs.
-            </p>
-            <div
-              class="k-stamp k-d3 mt-4 p-3.5"
-              style="background: #1b45f5; color: #ffffff; border: 2px solid #f6f2e8;"
-            >
-              <div class="flex justify-between font-mono text-[11px] font-bold uppercase mb-2">
-                <span style="color: #c8f700;">SENT {{ dmSentPct }}%</span>
-                <span>{{ formatNumber(report.counts.reelsSharedTotal) }} TOTAL</span>
-                <span>RECV {{ 100 - dmSentPct }}%</span>
-              </div>
-              <div class="h-4 flex" style="background: #0b0b0b; border: 2px solid #0b0b0b;">
-                <div
-                  class="h-full k-bar-x"
-                  :style="{ width: `${dmSentPct}%`, background: '#c8f700' }"
-                />
-              </div>
-            </div>
-            <p class="k-left k-d4 font-mono text-xs font-bold uppercase mt-3" style="color: #c8f700;">
-              Who were your biggest accomplices?
-            </p>
-          </div>
-        </Transition>
-
-        <Transition name="k-reveal">
-          <div v-if="phase >= 1">
+        <div>
             <h2
               class="k-slam font-display uppercase text-3xl sm:text-4xl leading-[0.88]"
               style="color: #c8f700;"
@@ -1530,8 +1496,7 @@ watch(() => props.storyId, () => {
             >
               DUMP RECORD: {{ report.biggestDmDumpDay.count }} REELS {{ report.biggestDmDumpDay.direction === 'sent' ? '→' : '←' }} {{ report.biggestDmDumpDay.friendName }} ({{ formatShortDate(report.biggestDmDumpDay.date) }})
             </p>
-          </div>
-        </Transition>
+        </div>
       </template>
 
       <!-- ═══════════════════════════════════════════════════
@@ -1857,7 +1822,6 @@ watch(() => props.storyId, () => {
                 <p v-if="peakMonth || report.topReactions[0]" class="truncate">
                   <span v-if="peakMonth">PEAK: {{ peakMonth.month }}</span>
                   <span v-if="peakMonth && report.topReactions[0]"> · </span>
-                  <span v-if="report.topReactions[0]">TOP: {{ report.topReactions[0].emoji }}</span>
                 </p>
                 <p v-if="report.topHashtags.length > 0 || report.topTopics.length > 0" class="truncate">
                   VIBE: {{ (report.topHashtags.length > 0 ? report.topHashtags.slice(0, 3).map(t => t.tag) : report.topTopics.slice(0, 3)).map(t => `#${t}`).join(' ') }}

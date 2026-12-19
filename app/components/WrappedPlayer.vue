@@ -78,12 +78,12 @@ const HOOK_DELAY: Record<string, number[]> = {
   creators:   [3200],
   replay:     [2600],
   comments:   [3000],
-  dms:        [3200, 600000, 1500], // phase 0→1: hook; 1→2: user tap (sentinel); 2→3: auto after 1.5s
+  dms:        [], // goes straight to the interactive #1 accomplice quiz
   emojis:     [2800],
   ads:        [3000],
   sidequests: [3200],
   persona:    [3400],
-  twin:       [3600, 600000, 1500], // phase 0→1: hook; 1→2: user tap (sentinel); 2→3: auto after 1.5s
+  twin:       [5500], // single phase: hook (5.5s) → quiz & stats
 }
 
 const phase = ref(0)
@@ -195,12 +195,17 @@ watch(activeStoryId, () => {
 })
 
 function progressFor(idx: number): number {
-  if (idx < currentIndex.value) return 100
-  if (idx > currentIndex.value) return 0
-  const dur = activeStoryDurationMs.value
-  if (!isFinite(dur)) return elapsedMs.value > 0 ? 99 : 0
-  return Math.min(100, (elapsedMs.value / dur) * 100)
+  if (idx <= currentIndex.value) return 100
+  return 0
 }
+
+const SCROLL_HINT_DELAY_MS = 6500
+const showScrollHint = computed(() => {
+  if (overviewOpen.value || paused.value) return false
+  const atEnd = isLastStory.value && phase.value >= phaseMaxFor(activeStoryId.value)
+  if (atEnd) return false
+  return elapsedMs.value >= SCROLL_HINT_DELAY_MS
+})
 
 function goNextStory() {
   if (currentIndex.value < totalStories.value - 1) {
@@ -214,6 +219,7 @@ function goNextStory() {
 }
 
 function goNext() {
+  elapsedMs.value = 0
   // Always advance to the next step/phase before moving to the next story
   if (phase.value < phaseMaxFor(activeStoryId.value)) {
     advancePhase()
@@ -277,14 +283,11 @@ function tick(now: number) {
   const dt = now - lastTick
   lastTick = now
 
+  // Only count idle time for the scroll hint — never auto-advance stories
   const shouldRun = !paused.value && !holdPaused && !overviewOpen.value && !isLastStory.value
   if (shouldRun) {
     elapsedMs.value += dt
-    if (elapsedMs.value >= activeStoryDurationMs.value) {
-      goNextStory()
-    }
   } else if (paused.value || overviewOpen.value) {
-    // Reset lastTick so we don't accumulate paused time on the next tick
     lastTick = 0
   }
   rafId = requestAnimationFrame(tick)
@@ -333,10 +336,10 @@ function onKeyDown(e: KeyboardEvent) {
     return
   }
 
-  if (e.key === 'ArrowRight' || e.key === 'l') {
+  if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'ArrowRight' || e.key === 'l') {
     e.preventDefault()
     goNext()
-  } else if (e.key === 'ArrowLeft' || e.key === 'h') {
+  } else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'ArrowLeft' || e.key === 'h') {
     e.preventDefault()
     goPrev()
   } else if (e.key === ' ') {
@@ -384,6 +387,14 @@ function onPointerUp(e: PointerEvent) {
   const elapsed = Date.now() - pointerDownAt
   pointerDownAt = 0
 
+  // Vertical Reels swipe (up = next, down = prev)
+  if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)) {
+    if (dy < 0) goNext()
+    else goPrev()
+    return
+  }
+
+  // Also support horizontal swipe as a secondary gesture
   if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
     if (dx < 0) goNext()
     else goPrev()
@@ -392,10 +403,21 @@ function onPointerUp(e: PointerEvent) {
 
   if (elapsed < 280 && Math.abs(dx) < 16 && Math.abs(dy) < 16) {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    const relX = (e.clientX - rect.left) / rect.width
-    if (relX < 0.32) goPrev()
+    const relY = (e.clientY - rect.top) / rect.height
+    if (relY < 0.28) goPrev()
     else goNext()
   }
+}
+
+let lastWheelAt = 0
+function onWheel(e: WheelEvent) {
+  if (overviewOpen.value) return
+  if (Math.abs(e.deltaY) < 28) return
+  const now = Date.now()
+  if (now - lastWheelAt < 520) return
+  lastWheelAt = now
+  if (e.deltaY > 0) goNext()
+  else goPrev()
 }
 
 const ACT_TRACKS: Record<1 | 2 | 3, string> = {
@@ -563,8 +585,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden"
-    style="background: #0b0b0b;"
+    class="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden overscroll-none touch-none"
+    style="background: #0b0b0b; overscroll-behavior: none; touch-action: none;"
   >
     <!-- Subtle bold outer stripe background matching active card -->
     <div
@@ -675,33 +697,22 @@ onBeforeUnmount(() => {
 
     <!-- Story Card Frame -->
     <div class="relative z-10 flex items-center justify-center w-full flex-1 min-h-0 px-2 sm:px-4 pb-4">
-      <!-- Desktop Prev Button -->
-      <button
-        type="button"
-        class="hidden md:flex w-12 h-12 items-center justify-center mr-6 poster-btn-white disabled:opacity-25 cursor-pointer"
-        style="background: #0b0b0b; color: #f6f2e8;"
-        :disabled="currentIndex === 0"
-        aria-label="Previous story"
-        @click="goPrev"
-      >
-        <UIcon
-          name="i-lucide-chevron-left"
-          class="w-6 h-6"
-        />
-      </button>
 
       <!-- Main Flat Color-Blocked Story Poster -->
       <div
-        class="relative w-full max-w-[420px] h-full max-h-[780px] overflow-hidden select-none"
+        class="relative w-full max-w-[420px] h-full max-h-[780px] overflow-hidden select-none touch-none overscroll-none"
         :style="{
           background: activeMeta.gradient,
           border: '3px solid #f6f2e8',
-          boxShadow: '12px 12px 0 #c8f700'
+          boxShadow: '12px 12px 0 #c8f700',
+          touchAction: 'none',
+          overscrollBehavior: 'none'
         }"
         @pointerdown="onPointerDown"
         @pointerup="onPointerUp"
-        @pointercancel="holdPaused = false"
+        @pointercancel="holdPaused = false; pointerDownAt = 0"
         @pointerleave="holdPaused = false"
+        @wheel.prevent="onWheel"
       >
         <!-- Procedural 60fps Flat Geometric Motion Stage -->
         <MotionStage :scene="activeStoryId" />
@@ -736,9 +747,9 @@ onBeforeUnmount(() => {
           <span v-if="paused">❚❚ PAUSED</span>
         </div>
 
-        <!-- Geometric Clip-Path Wipe Transition Between Stories -->
+        <!-- Vertical Reels-style Slide Transition Between Stories -->
         <Transition
-          :name="direction === 'next' ? 'wipe-next' : 'wipe-prev'"
+          :name="direction === 'next' ? 'reel-next' : 'reel-prev'"
           mode="out-in"
         >
           <StorySlide
@@ -754,30 +765,59 @@ onBeforeUnmount(() => {
           />
         </Transition>
 
+        <!-- Idle scroll hint -->
+        <Transition name="k-fade-up">
+          <button
+            v-if="showScrollHint"
+            type="button"
+            class="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] whitespace-nowrap cursor-pointer animate-bounce"
+            style="background: #0b0b0b; color: #c8f700; border: 2px solid #c8f700; box-shadow: 4px 4px 0 #0b0b0b;"
+            @click.stop="goNext"
+          >
+            <UIcon name="i-lucide-chevron-up" class="w-3.5 h-3.5" />
+            {{ phase < phaseMaxFor(activeStoryId) ? 'SCROLL / TAP FOR NEXT' : 'SWIPE UP FOR NEXT REEL' }}
+          </button>
+        </Transition>
+
         <!-- Bottom micro guide -->
         <div
           class="absolute bottom-2.5 left-4 right-4 z-30 flex items-center justify-between font-mono text-[9px] font-bold uppercase tracking-wider pointer-events-none opacity-65"
           :style="{ color: isLightSlide ? '#0b0b0b' : '#f6f2e8' }"
         >
-          <span>← TAP / SWIPE →</span>
-          <span>HOLD PAUSE · S EXPORT</span>
+          <span>↑ SWIPE / SCROLL ↓</span>
+          <span>S EXPORT</span>
         </div>
       </div>
 
-      <!-- Desktop Next Button -->
-      <button
-        type="button"
-        class="hidden md:flex w-12 h-12 items-center justify-center ml-6 poster-btn-white disabled:opacity-25 cursor-pointer"
-        style="background: #0b0b0b; color: #f6f2e8;"
-        :disabled="isLastStory"
-        aria-label="Next story"
-        @click="goNext"
-      >
-        <UIcon
-          name="i-lucide-chevron-right"
-          class="w-6 h-6"
-        />
-      </button>
+      <!-- Desktop Vertical Up/Down Buttons -->
+      <div class="hidden md:flex flex-col gap-3 ml-6">
+        <button
+          type="button"
+          class="w-12 h-12 flex items-center justify-center poster-btn-white disabled:opacity-25 cursor-pointer"
+          style="background: #0b0b0b; color: #f6f2e8;"
+          :disabled="currentIndex === 0 && phase === 0"
+          aria-label="Previous step or reel"
+          @click="goPrev"
+        >
+          <UIcon
+            name="i-lucide-chevron-up"
+            class="w-6 h-6"
+          />
+        </button>
+        <button
+          type="button"
+          class="w-12 h-12 flex items-center justify-center poster-btn-white disabled:opacity-25 cursor-pointer"
+          style="background: #0b0b0b; color: #f6f2e8;"
+          :disabled="isLastStory && phase >= phaseMaxFor(activeStoryId)"
+          aria-label="Next step or reel"
+          @click="goNext"
+        >
+          <UIcon
+            name="i-lucide-chevron-down"
+            class="w-6 h-6"
+          />
+        </button>
+      </div>
     </div>
 
     <!-- Screenshot Detected "Share?" Toast -->

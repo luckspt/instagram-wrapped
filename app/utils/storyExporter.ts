@@ -303,7 +303,6 @@ export async function renderStoryToBlob(storyId: string, report: WrappedReport):
     if (peakMonth || report.topReactions[0]) {
       const parts: string[] = []
       if (peakMonth) parts.push(`PEAK: ${peakMonth.month.toUpperCase()}`)
-      if (report.topReactions[0]) parts.push(`TOP: ${report.topReactions[0].emoji}`)
       ctx.fillText(parts.join(' · '), 132, fy)
       fy += 54
     }
