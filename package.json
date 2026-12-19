@@ -14,8 +14,10 @@
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/simple-icons": "^1.2.106",
     "@nuxt/ui": "^4.13.2",
+    "chart.js": "^4.6.3",
     "nuxt": "^4.7.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "vue-chartjs": "^5.3.7"
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",

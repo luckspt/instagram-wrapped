@@ -274,6 +274,15 @@ onBeforeUnmount(() => stopWorker())
             />
             GitHub
           </a>
+
+          <NuxtLink
+            to="/insights"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider poster-btn"
+            style="background: #c8f700; color: #0b0b0b;"
+          >
+            <UIcon name="i-lucide-bar-chart-2" class="w-3.5 h-3.5" />
+            All-Time Insights
+          </NuxtLink>
         </div>
       </header>
 
@@ -384,6 +393,18 @@ onBeforeUnmount(() => stopWorker())
                 />
                 Demo Mode
               </button>
+
+              <NuxtLink
+                to="/insights"
+                class="inline-flex items-center gap-1.5 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider poster-btn cursor-pointer"
+                style="background: #c8f700; color: #0b0b0b;"
+              >
+                <UIcon
+                  name="i-lucide-bar-chart-2"
+                  class="w-3.5 h-3.5"
+                />
+                All-Time Insights
+              </NuxtLink>
             </div>
 
             <p
