@@ -618,13 +618,13 @@ const ghostData = computed(() =>
       <template v-if="!report && !loading">
         <div class="max-w-lg mx-auto pt-16">
           <h1 class="font-display uppercase text-5xl sm:text-6xl leading-[0.88] mb-4">ALL-TIME<br><span style="color: #c8f700;">INSIGHTS.</span></h1>
-          <p class="font-mono text-sm mb-10" style="color: #9d9890; line-height: 1.6;">Drop your full Instagram export — the "all" folder. We'll analyse <strong style="color: #f6f2e8;">6+ years</strong> of your messaging, likes, content, and growth.</p>
+          <p class="font-mono text-sm mb-10" style="color: #9d9890; line-height: 1.6;">Drop your full Instagram export. We'll analyse <strong style="color: #f6f2e8;">all</strong> of your messaging, likes, content, and growth.</p>
           <div class="p-7 transition-all duration-150"
             :style="isDragging ? { background: '#c8f700', color: '#0b0b0b', border: '3px solid #0b0b0b', transform: 'translate(-2px,-2px)', boxShadow: '12px 12px 0 #ff3b1f' } : { background: '#111', color: '#f6f2e8', border: '2px solid #333', boxShadow: '8px 8px 0 #c8f700' }"
             @dragenter.prevent="isDragging = true" @dragover.prevent @dragleave.prevent="isDragging = false" @drop="handleDrop">
             <input ref="folderInputRef" type="file" webkitdirectory directory multiple class="hidden" @change="handleFolderSelect">
             <p class="font-mono text-[10px] font-bold uppercase tracking-widest mb-2" style="color: #c8f700;">Full Instagram Export</p>
-            <p class="font-display uppercase text-xl">{{ isDragging ? 'Drop it!' : 'Drop the "all" folder or choose below' }}</p>
+            <p class="font-display uppercase text-xl">{{ isDragging ? 'Drop it!' : 'Drop the folder or choose below' }}</p>
             <div class="mt-6 flex flex-wrap gap-3">
               <button type="button" class="inline-flex items-center gap-2 px-5 py-2.5 font-display uppercase text-sm poster-btn cursor-pointer" style="background: #c8f700; color: #0b0b0b;" @click="folderInputRef?.click()">
                 <UIcon name="i-lucide-folder-open" class="w-4 h-4" /> Choose Folder
